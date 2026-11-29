@@ -101,6 +101,7 @@ import TworowD4Kernel.Q597D
 import TworowD4Kernel.Q597Img
 import TworowD4Kernel.Q597Cells
 import TworowD4Kernel.Q597Hex
+import TworowD4Kernel.Q597Fan
 
 /-!
 # Two-row / three-row `d = 4` fiber-vanishing kernels
