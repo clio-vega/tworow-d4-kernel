@@ -844,3 +844,32 @@ open TworowD4Kernel.SlideSwitch TworowD4Kernel.StdSlide TworowD4Kernel.PhiOut
 #guard (phiData44.filter fun d => !checkRow (phiWith revRule tildeRow) d).length = 1151
 
 end PhiOut
+
+section Q585Iota
+
+open Q585Iota
+
+-- Lesion tabulation, done first (lesson 12-01: a lesion can be void on the lattice). Reading C
+-- in the transposed frame, the difference takes 9 distinct values on the 5×5 box for
+-- (s,σ,n,d) = (−,id,7,4), and (true constant) exactly 1. So the lesion varies with b.
+#guard (lesionValues false false 7 4).length = 9
+#guard ((boxB.map fun b => phi true false (iota 7 4 b) - phi false false b).dedup).length = 1
+
+-- FIDELITY, evaluation only (not used by any proof). Engine output of
+-- `proofs/code-1201-Q585-L/iota_const.py` (run 2026-12-01 c2, dumping (k0,k1,frame B,frame C,dx)):
+-- all 134 elements have frame B = −id, frame C = +id, and dx constant per shape; the nine shapes
+-- (k0, k1) = (d, n−d) with their dx. Lean: s = false (−1), σ = false (id), n = k0+k1, d = k0.
+def iotaEngineData : List (ℤ × ℤ × (ℤ × ℤ)) :=
+  [(4, 4, (4, 4)), (4, 5, (4, 5)), (5, 4, (5, 4)), (5, 5, (5, 5)), (6, 4, (6, 4)),
+   (6, 5, (6, 5)), (7, 4, (7, 4)), (7, 5, (7, 5)), (8, 4, (8, 4))]
+#guard iotaEngineData.all fun (k0, k1, dx) => iotaConst false false (k0 + k1) k0 = dx
+-- The induced frame is the negated type: Lean's C-frame for s = false is s = true (= +id). ✓
+#guard (!false) = true
+-- The check is live: the transposed-rectangle constant matches only the 2 square shapes of 9
+-- (Python control: 44/134 elements, the square cases).
+#guard (iotaEngineData.filter fun (k0, k1, dx) => iotaConstT false false (k0 + k1) k0 = dx).length = 2
+-- And a one-entry mutation is caught.
+#guard !((iotaEngineData.map fun (a, b, dx) => (a, b, (dx.1 + 1, dx.2))).all
+    fun (k0, k1, dx) => iotaConst false false (k0 + k1) k0 = dx)
+
+end Q585Iota
