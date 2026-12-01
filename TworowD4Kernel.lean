@@ -105,6 +105,7 @@ import TworowD4Kernel.Q597Fan
 import TworowD4Kernel.Q597FanStep
 import TworowD4Kernel.Q585ArmDisj
 import TworowD4Kernel.Q585ArmDisjReg
+import TworowD4Kernel.Q585BracketDeletion
 
 /-!
 # Two-row / three-row `d = 4` fiber-vanishing kernels
