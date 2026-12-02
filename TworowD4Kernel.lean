@@ -109,6 +109,7 @@ import TworowD4Kernel.Q585ArmDisjEngine
 import TworowD4Kernel.Q585BracketDeletion
 import TworowD4Kernel.Q585Iota
 import TworowD4Kernel.Q585IotaComplement
+import TworowD4Kernel.Q585IotaRotation
 
 /-!
 # Two-row / three-row `d = 4` fiber-vanishing kernels

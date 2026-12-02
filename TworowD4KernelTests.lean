@@ -889,3 +889,19 @@ open Q585IotaComplement
 #guard heights 3 3 (plainB [2, 1]) ≠ [3, 2, 1]
 
 end Q585IotaComplement
+
+section Q585IotaRotation
+
+open Q585IotaRotation
+
+-- Lesion non-void at the frame level too: ζ⁴ (120°) does reach a C-frame, ζ⁸ (−120°) reaches none.
+#guard (rotF 4 (frame false false EB NB)) = frame false false EC NC
+#guard (rotF 8 (frame false false EB NB)) != frame false false EC NC
+-- Fidelity: the G1 population (iota_const.py, 134/134) has frame −id on B and +id on C,
+-- i.e. (s,σ) = (false,false) ↦ (true,false), the case `induced_frame` forces, by ζ¹⁰ (−60°).
+#guard frame true false EC NC = rotF 10 (frame false false EB NB) && near 10
+-- Concrete hexagon (d, n) = (4, 7): the walk closes and R maps B ↦ C.
+#guard C 7 4 + (7 - 4 : ℤ) • u 9 = A'
+#guard R 7 4 (B 7 4) = C 7 4
+
+end Q585IotaRotation
