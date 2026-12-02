@@ -905,3 +905,32 @@ open Q585IotaRotation
 #guard R 7 4 (B 7 4) = C 7 4
 
 end Q585IotaRotation
+
+section Q585ReflHex
+
+open Q585IotaRotation Q585ReflHex
+
+/-- Exponent `k` with `ζᵏ = v`, if `v` is a unit power. -/
+def reflIdx (v : Q585IotaRotation.Z12) : Option ℕ := (List.range 12).find? (fun k => u k == v)
+/-- Engine degrees of `ζᵏ` (the engine is this model rotated by `+15°`). -/
+def reflEngDeg (k : ℕ) : ℕ := (30 * k + 15) % 360
+
+-- Fidelity (proofs/code-1202c2-lean-refl/probe.py, 20/20 census boards ≤ 4, engine SIGN = −1):
+-- (u,w) of nests A, B, C in engine degrees = (255,45), (135,285), (15,165).
+#guard [uA, wA, uB, wB, uC, wC].map (fun v => (reflIdx v).map reflEngDeg)
+    = [some 255, some 45, some 135, some 285, some 15, some 165]
+-- refl.py's reflection L fixes the line at 150° (engine): Σ = ζ⁹·conj fixes 9·30°/2 = 135°, +15°.
+#guard (9 * 30 / 2 + 15 : ℕ) = 150
+-- Mutation caught: a one-step error in wB changes the engine angle.
+#guard [uA, wA, uB, u 10, uC, wC].map (fun v => (reflIdx v).map reflEngDeg)
+    != [some 255, some 45, some 135, some 285, some 15, some 165]
+-- Side legs: X_B = X_A + a·wA − b·uB with (a,b) = (k1,k0), (d,n) = (k0,k0+k1); probe rows
+-- ((k0,k1),(a,b)): ((4,4),(4,4)), ((4,5),(5,4)), ((5,4),(4,5)), ((5,5),(5,5)), ((6,4),(4,6)).
+#guard [((4,4),(4,4)), ((4,5),(5,4)), ((5,4),(4,5)), ((5,5),(5,5)), ((6,4),(4,6))].all
+    (fun (r : (ℤ × ℤ) × (ℤ × ℤ)) =>
+      XB (r.1.1 + r.1.2) r.1.1 = XA + r.2.1 • wA - r.2.2 • uB)
+-- Concrete: Σ hex(7,3) = hex(7,4), nest-A cell (1,2) ↦ (2,1).
+#guard sig (XB 7 3) = XC 7 4 && sig (XC 7 3) = XB 7 4
+#guard sig (XA + (1 : ℤ) • uA + (2 : ℤ) • wA) = XA + (2 : ℤ) • uA + (1 : ℤ) • wA
+
+end Q585ReflHex
