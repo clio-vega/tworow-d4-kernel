@@ -873,3 +873,19 @@ def iotaEngineData : List (ℤ × ℤ × (ℤ × ℤ)) :=
     fun (k0, k1, dx) => iotaConst false false (k0 + k1) k0 = dx)
 
 end Q585Iota
+
+section Q585IotaComplement
+
+open Q585IotaComplement
+
+-- Lesion tabulation (3×3 box, 20 partitions): reflected complement is a partition 20/20,
+-- the plain complement (no reflection through K) only 2/20.
+#guard ((allParts 3 3).filter fun c => downB 3 3 (cplB 3 3 c)).length = 20
+#guard ((allParts 3 3).filter fun c => downB 3 3 (plainB c)).length = 2
+-- Fidelity vs the classical row formula λ^∨_i = m − λ_{d+1−i} (Python, values pasted).
+#guard heights 3 3 (cplB 3 3 [2, 1]) = [3, 2, 1]
+#guard heights 4 3 (cplB 4 3 [2, 2, 1, 0]) = [3, 2, 1, 1]
+#guard heights 2 5 (cplB 2 5 [4, 2]) = [3, 1]
+#guard heights 3 3 (plainB [2, 1]) ≠ [3, 2, 1]
+
+end Q585IotaComplement
