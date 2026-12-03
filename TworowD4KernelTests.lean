@@ -934,3 +934,25 @@ def reflEngDeg (k : ℕ) : ℕ := (30 * k + 15) % 360
 #guard sig (XA + (1 : ℤ) • uA + (2 : ℤ) • wA) = XA + (2 : ℤ) • uA + (1 : ℤ) • wA
 
 end Q585ReflHex
+
+section Q585InvFrames
+
+open Q585IotaRotation Q585ReflHex Q585InvFrames
+
+-- Fidelity against the Step-0 table of proofs/2026-12-03-Q585-INV.tex (l.52–56), engine degrees.
+-- Induced orientations: A→B (105,315); A→C (195,345); readout C→A (255,45).
+#guard [(rot 2 (wA, uA)).1, (rot 2 (wA, uA)).2, (rot 10 (uA, wA)).1, (rot 10 (uA, wA)).2,
+        (rot 2 (-uC, -wC)).1, (rot 2 (-uC, -wC)).2].map (fun v => (reflIdx v).map reflEngDeg)
+    = [some 105, some 315, some 195, some 345, some 255, some 45]
+-- Inverse directions: B-send 135° (u_B), C-send 165° (w_C), readout 255° (u_A).
+#guard [south (rot 2 (wA, uA)), south (rot 10 (uA, wA)), east (rot 2 (-uC, -wC))].map
+    (fun v => (reflIdx v).map reflEngDeg) = [some 135, some 165, some 255]
+-- The tex's lesion list (l.220): w_B, −u_B (B-send), u_C, −w_C (C-send), w_A (readout) are
+-- none of them the Note's inverse.
+#guard south (rot 2 (wA, uA)) != wB && south (rot 2 (wA, uA)) != -uB
+#guard south (rot 10 (uA, wA)) != uC && south (rot 10 (uA, wA)) != -wC
+#guard east (rot 2 (-uC, -wC)) != wA
+-- Mutation caught: the wrong-sign rotation (−60° for the B-send) does not give u_B.
+#guard south (rot 10 (wA, uA)) != uB
+
+end Q585InvFrames
