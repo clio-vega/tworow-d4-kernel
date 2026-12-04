@@ -12,3 +12,4 @@ open Q585RigLattice
 #print axioms types_alpha_empty
 #print axioms types_alpha_allowed
 #print axioms types_wrong_frame_B
+#print axioms counts

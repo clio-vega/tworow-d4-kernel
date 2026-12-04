@@ -201,4 +201,28 @@ theorem types_wrong_frame_B :
     survivors [(2, 3), frameC] = {(0,3), (2,5), (1,4), (2,3), (3,4)} ∧
     survivors [(2, 3), frameC] ≠ survivors [frameB, frameC] := by decide
 
+/-! ## 4. Lemma counts: coefficient comparison (paper l.87–94)
+
+The shoelace evaluation `area(H) = (√3/4)(d²+m²) + (3/2)dm` is taken as a **hypothesis** (the paper
+checks it symbolically, §comp); so is the tile-area sum (triangle `√3/4`, square `1`, rhombus `1/2`).
+What is formalised is the step "comparing the coefficients of `√3` (irrational) gives the count". -/
+
+/-- **Lemma counts.** If `area = (√3/4)(d²+m²) + (3/2)dm` and also
+`area = (√3/4)(N₀+N₁) + N_sq + N_rh/2`, then `N₀ + N₁ = d² + m²` (and `2N_sq + N_rh = 3dm`). -/
+theorem counts (d m N0 N1 Nsq Nrh : ℕ) (area : ℝ)
+    (hH : area = √3 / 4 * ((d : ℝ) ^ 2 + (m : ℝ) ^ 2) + 3 / 2 * (d : ℝ) * m)
+    (hT : area = √3 / 4 * ((N0 : ℝ) + N1) + Nsq + (Nrh : ℝ) / 2) :
+    N0 + N1 = d ^ 2 + m ^ 2 ∧ 2 * Nsq + Nrh = 3 * d * m := by
+  have h := int_sqrt3_eq_zero (p := 4 * Nsq + 2 * Nrh - 6 * d * m)
+    (q := (N0 : ℤ) + N1 - d ^ 2 - m ^ 2) (by push_cast; linear_combination 4 * hH - 4 * hT)
+  obtain ⟨h1, h2⟩ := h
+  constructor <;> zify <;> linarith
+
+/-- Lesion (the irrationality is load-bearing): replace `√3` by the rational `2`. For `d = m = 1`
+the hexagon "area" is `(2/4)·2 + 3/2 = 5/2`, and the tile data `N₀+N₁ = 0, N_sq = 2, N_rh = 1`
+gives the same value `0 + 2 + 1/2`, yet `0 ≠ d²+m² = 2`: the coefficient comparison is unavailable. -/
+theorem counts_lesion_rational :
+    (2 : ℚ) / 4 * (1 + 1) + 3 / 2 * 1 * 1 = 2 / 4 * (0 : ℚ) + 2 + (1 : ℚ) / 2 ∧ (0 : ℕ) ≠ 1 ^ 2 + 1 ^ 2 := by
+  norm_num
+
 end Q585RigLattice
