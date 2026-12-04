@@ -112,6 +112,7 @@ import TworowD4Kernel.Q585IotaComplement
 import TworowD4Kernel.Q585IotaRotation
 import TworowD4Kernel.Q585ReflHex
 import TworowD4Kernel.Q585InvFrames
+import TworowD4Kernel.Q585RevStep
 
 /-!
 # Two-row / three-row `d = 4` fiber-vanishing kernels
