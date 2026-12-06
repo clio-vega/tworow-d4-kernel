@@ -117,6 +117,7 @@ import TworowD4Kernel.Q585RevStepC
 import TworowD4Kernel.Q585RigLattice
 import TworowD4Kernel.Q585RigCounts
 import TworowD4Kernel.Q585Tele
+import TworowD4Kernel.Q585LR2Index
 
 /-!
 # Two-row / three-row `d = 4` fiber-vanishing kernels
