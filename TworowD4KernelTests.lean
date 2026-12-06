@@ -956,3 +956,24 @@ open Q585IotaRotation Q585ReflHex Q585InvFrames
 #guard south (rot 10 (wA, uA)) != uB
 
 end Q585InvFrames
+
+/-! ### Q585 H2 Lemma L6 (telescoping) — `TworowD4Kernel.Q585Tele`
+
+Fidelity of the abstract PV `d` against the recording matrix `D` that
+`proofs/code-1205c2-Q585-H2/rho2.py`'s `gamma_pv` returns on the concrete instance
+`n = 3`, `ν = (4,3,2)`, `μ = (4,2)`, `λ = (2,1)`: rows `(2,1,1)` and `(0,1,1)`. -/
+
+section Q585Tele
+open TworowD4Kernel.Q585Tele
+
+#guard [d cEx 3 1 1, d cEx 3 1 2, d cEx 3 1 3] == [2, 1, 1]
+#guard [d cEx 3 2 1, d cEx 3 2 2, d cEx 3 2 3] == [0, 1, 1]
+#guard [d cEx 3 3 1, d cEx 3 3 2, d cEx 3 3 3] == [0, 0, 0]
+-- Telescoping, evaluated: ∑_{j=1}^{i'} d_{1,j} for i' = 0,1,2,3 against F (3-i'+1) (3-i').
+#guard (List.range 4).map (fun ip => ∑ j ∈ Finset.Icc 1 ip, d cEx 3 1 j)
+    == (List.range 4).map (fun ip => F cEx (3 - ip + 1) (3 - ip))
+-- Lesion: second upper limit n-j+1 → n-j breaks it at i' = 2 (4 instead of 3).
+#guard (∑ j ∈ Finset.Icc 1 2, dLesion cEx 3 1 j) == 4
+#guard (∑ j ∈ Finset.Icc 1 2, d cEx 3 1 j) == 3
+
+end Q585Tele
