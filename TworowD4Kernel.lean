@@ -8,6 +8,7 @@ import TworowD4Kernel.AtypeColength
 import TworowD4Kernel.AffineAdditive
 import TworowD4Kernel.AdamsDilation
 import TworowD4Kernel.ArithKernel
+import TworowD4Kernel.UdKPKernel
 import TworowD4Kernel.B0modKernel
 import TworowD4Kernel.CompensationLemma
 import TworowD4Kernel.CrossRankOneBead

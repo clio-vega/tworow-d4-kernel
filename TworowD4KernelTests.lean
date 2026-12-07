@@ -977,3 +977,73 @@ open TworowD4Kernel.Q585Tele
 #guard (∑ j ∈ Finset.Icc 1 2, d cEx 3 1 j) == 3
 
 end Q585Tele
+
+/-! ### Q602 udKP for one jdt slide — `TworowD4Kernel.UdKPKernel`
+
+A Lean-native instance of Theorem `thm:main` of
+`proofs/2026-12-06c2-Q602-tropical-KP-vs-migration.tex`, generated here rather
+than imported: the `0`-filled skew tableau `T` of shape `ν/μ = (3,3,2)/(2,1)`
+below, inside corner `p₀ = (1,2)` (so `k = 1`).  The chain `λ^{(j)}` is computed
+from `T` by counting entries `≤ j` in each row, the corner rows `r_j` by the
+theorem's own recurrence, and `β` by Lemma `lem:remove`.  Rows `1..5`, levels
+`j = 0..4`: 25 sites. -/
+
+section Q602UdKP
+open TworowD4Kernel.UdKP
+
+/-- `ν/μ = (3,3,2)/(2,1)`, inner cells written `0`.  Hole path `(1,2) → (2,2) → (3,2)`. -/
+def T : List (List ℕ) := [[0, 0, 1], [0, 1, 2], [1, 2]]
+
+/-- `al j r = λ^{(j)}_r`: the number of entries `≤ j` in row `r` (1-indexed). -/
+def al (j r : ℕ) : ℤ := ((T.getD (r - 1) []).countP (fun e => decide (e ≤ j)) : ℤ)
+
+/-- `W_{i,j} = λ^{(j)}_i - λ^{(j+1)}_{i+1}` (Iwao `1803.06251` l.170). -/
+def Wi (i j : ℕ) : ℤ := al j i - al (j + 1) (i + 1)
+
+/-- The corner rows, built by the theorem's recurrence from `r₀ = k = 1`. -/
+def rr : ℕ → ℕ
+  | 0 => 1
+  | j + 1 => rr j + (if Wi (rr j) j = 0 then 1 else 0)
+
+/-- `β^{(j)}_i = α^{(j)}_i - [r_j = i]` (Lemma `lem:remove`). -/
+def be (j i : ℕ) : ℤ := al j i - (if rr j = i then 1 else 0)
+
+/-- Lesion: the increment is dropped, so `r_j = r₀ = 1` for every `j`. -/
+def beL (j i : ℕ) : ℤ := al j i - (if 1 = i then 1 else 0)
+
+/-- udKP at row `i+1`, level `j`, as a `Bool`. -/
+def udkpB (a b : ℕ → ℕ → ℤ) (i j : ℕ) : Bool :=
+  decide (psum a (i + 1) j + psum b (i + 1) (j + 1)
+    = max (psum a (i + 2) (j + 1) + psum b i j) (psum a (i + 1) (j + 1) + psum b (i + 1) j))
+
+/-- The two `max` branches at row `i+1`, level `j`, differ. -/
+def discB (a b : ℕ → ℕ → ℤ) (i j : ℕ) : Bool :=
+  decide (psum a (i + 2) (j + 1) + psum b i j ≠ psum a (i + 1) (j + 1) + psum b (i + 1) j)
+
+def sites : List (ℕ × ℕ) := (List.range 5).flatMap fun i => (List.range 5).map fun j => (i, j)
+
+-- The chain is legitimate: `λ^{(0)} = μ = (2,1)`, `λ^{(j)} = ν` for `j ≥ 2`.
+#guard [al 0 1, al 0 2, al 0 3] == [2, 1, 0]
+#guard [al 2 1, al 2 2, al 2 3] == [3, 3, 2]
+-- `eq:interleave`: `λ^{(j+1)}_{i+1} ≤ λ^{(j)}_i`, which is what gives `W ≥ 0`.
+#guard sites.all fun (i, j) => decide (al (j + 1) (i + 2) ≤ al j (i + 1))
+#guard sites.all fun (i, j) => decide (0 ≤ Wi (i + 1) j)
+-- The corner rows, and `r₀ = k = 1`.
+#guard [rr 0, rr 1, rr 2, rr 3, rr 4, rr 5] == [1, 2, 3, 3, 3, 3]
+-- NON-VACUITY of the lesion: the increment fires at `j = 0` and `j = 1`.
+#guard ((List.range 5).filter fun j => decide (Wi (rr j) j = 0)) == [0, 1]
+-- NON-VACUITY of `max`: 9 of the 25 sites have the two branches distinct.
+#guard (sites.countP fun (i, j) => discB al be i j) == 9
+-- FIDELITY: udKP holds at all 25 sites (Theorem `thm:main`).
+#guard sites.all fun (i, j) => udkpB al be i j
+-- LESION, scored: freezing the path breaks udKP at 5 of 25 sites — one row per
+-- level, and at all 5 of the 5 levels.  (Theorem `lesion_drop_increment` names
+-- the failing row as `r_j`; here the frozen `r_j = 1`, i.e. row 1, `i = 0`.)
+#guard (sites.countP fun (i, j) => !udkpB al beL i j) == 5
+#guard ((List.range 5).filter fun j =>
+    (List.range 5).any fun i => !udkpB al beL i j) == [0, 1, 2, 3, 4]
+#guard ((List.range 5).filter fun i => !udkpB al beL i 0) == [0]
+-- `cor:Q`: `Q_{i,j} = [r_j = i]`.
+#guard sites.all fun (i, j) => decide (Qstat al be i j = if rr j = i + 1 then 1 else 0)
+
+end Q602UdKP
