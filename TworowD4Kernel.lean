@@ -121,6 +121,7 @@ import TworowD4Kernel.Q585Tele
 import TworowD4Kernel.Q585LR2Index
 import TworowD4Kernel.Q602PrefixLemma
 import TworowD4Kernel.Q602Interleave
+import TworowD4Kernel.Q602Remove
 
 /-!
 # Two-row / three-row `d = 4` fiber-vanishing kernels
