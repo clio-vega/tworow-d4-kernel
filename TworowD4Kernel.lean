@@ -122,6 +122,8 @@ import TworowD4Kernel.Q585LR2Index
 import TworowD4Kernel.Q602PrefixLemma
 import TworowD4Kernel.Q602Interleave
 import TworowD4Kernel.Q602Remove
+import TworowD4Kernel.Q602Corner
+import TworowD4Kernel.Q602RemoveB
 
 /-!
 # Two-row / three-row `d = 4` fiber-vanishing kernels
@@ -143,4 +145,3 @@ Note that `CompensationLemma`, `D0ClosedForms`, `Fp2Irreducible`, `GaussianUnitS
 transitively through the imports above or by the `TworowD4Kernel.+` glob in `lakefile.toml`,
 which is what `lake build` actually builds.
 -/
-import TworowD4Kernel.Q602Corner
