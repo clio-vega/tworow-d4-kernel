@@ -143,3 +143,4 @@ Note that `CompensationLemma`, `D0ClosedForms`, `Fp2Irreducible`, `GaussianUnitS
 transitively through the imports above or by the `TworowD4Kernel.+` glob in `lakefile.toml`,
 which is what `lake build` actually builds.
 -/
+import TworowD4Kernel.Q602Corner
