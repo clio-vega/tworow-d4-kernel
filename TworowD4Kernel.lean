@@ -126,6 +126,7 @@ import TworowD4Kernel.Q602Corner
 import TworowD4Kernel.Q602RemoveB
 import TworowD4Kernel.Q602RowLen
 import TworowD4Kernel.Q602LeaveMu
+import TworowD4Kernel.Q602Semistandard
 
 /-!
 # Two-row / three-row `d = 4` fiber-vanishing kernels
