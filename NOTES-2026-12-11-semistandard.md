@@ -49,9 +49,34 @@ making the import graph cyclic. They are restated in the new module instead:
   general theorem rather than `decide`. A cross-check of the general statement against the one
   instance whose hole path was computed independently.
 
-What still stands in the chain, and neither is unproved mathematics: `hWdef` (Iwao's
-*definition* of `W`; `rfl` at the fixture) and `hC` (the search budget sufficed —
-`Remove.pathLen_eq_of_complete` says that once it does, the answer stops depending on it).
+### ⚠ What still stands — and a correction to the inherited judgement about `hC`
+
+The brief's §1 table listed `hC : Complete w A p₀ N` as "budget, not mathematics", flagged as
+*previous sessions' judgement — re-check that judgement, don't inherit it*. I re-checked it, and
+**it is too generous.** `hC` splits into two claims:
+
+1. **Budget-independence** — once `N` suffices the answer stops depending on it. This is
+   `Remove.pathLen_eq_of_complete`, a **theorem**. Not a gap.
+2. **Existence of a sufficient `N`** for an arbitrary `(w, A, p₀)`. This is **not formalised
+   anywhere in the project** — `grep` for `∃ N, Complete` / `exists_complete` / `complete_of`
+   returns nothing, and every consumer takes `hC` as a hypothesis. The fixture exhibits one `N`
+   by `decide`; nothing supplies one in general.
+
+And claim 2 is not merely unwritten, it is **false without a hypothesis that is nowhere stated**:
+if `w` is never `0` then `ν` is infinite and the slide can run forever, so no `N` completes.
+What it needs is `w` finitely supported, after which the argument is short — `RemoveB.path_sum_eq`
+gives `r + c = k + m + s` along the path, and path cells stay in `ν`, so `s` is bounded and some
+`N` completes. Short, but a real **termination lemma**, and unwritten.
+
+So the honest statement of what remains in the chain is:
+
+| hypothesis | status |
+|---|---|
+| `hWdef` | Iwao's **definition** of `W` (`arXiv:1803.06251` §2.1 l.170); `rfl` at the fixture. **Not a gap.** |
+| `hC` | half theorem (`pathLen_eq_of_complete`), half **unformalised termination lemma** needing a finiteness hypothesis on `w` that no declaration currently states. **A small genuine gap.** |
+
+This is a *downgrade of my own project's recorded status* and I state it as one. It does not touch
+`slideOf_semistandard`, which holds for **every** budget `N` and never mentions `hC`.
 
 ## 2. The `s = 0` finding — my §3 prediction HELD
 
