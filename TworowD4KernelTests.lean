@@ -1047,3 +1047,144 @@ def sites : List (ℕ × ℕ) := (List.range 5).flatMap fun i => (List.range 5).
 #guard sites.all fun (i, j) => decide (Qstat al be i j = if rr j = i + 1 then 1 else 0)
 
 end Q602UdKP
+
+
+section AbsorbingPole
+
+/-! ## `TworowD4Kernel.AbsorbingPole` — negative controls, scored
+
+Each lesion below is stated as a *refutation theorem*: it proves the negation of the lesioned
+statement from an explicit witness. That is strictly stronger than a "must fail to compile"
+control, because it is checked positively by `lake test` and cannot pass by failing to
+elaborate. The `#guard`s score each lesion — they pin the two sides to the values I claim, so
+a control that passed for a different arithmetic reason than the one in the comment would
+fail here. -/
+
+open TworowD4Kernel.AbsorbingPole
+
+/-- Lesion of `one_add_mul_fglSub`: drop `1 + β * t ≠ 0`.
+
+Lean's `x / 0 = 0` convention does **not** rescue this statement — the brief for this session
+flagged that as an open possibility and it is settled here. At `β = 1, x = 0, t = -1` the
+numerator is nonzero while the denominator vanishes, so the left side is `1` and the right
+side is `1 / 0 = 0`. The hypothesis is needed for the *Lean statement*, not only for the
+mathematics. -/
+theorem lesion_no_ht :
+    ¬ ∀ β x t : ℚ, 1 + β * fglSub β x t = (1 + β * x) / (1 + β * t) := by
+  intro h
+  have := h 1 0 (-1)
+  norm_num [fglSub] at this
+
+-- SCORED: the two sides at the witness are `1` and `0`.
+#guard (1 + 1 * fglSub (1 : ℚ) 0 (-1) : ℚ) == 1
+#guard ((1 + 1 * (0 : ℚ)) / (1 + 1 * (-1)) : ℚ) == 0
+
+/-- Lesion of `fglSub_absorbing`: drop `1 + β * x = 0`, keeping `β ≠ 0` and `1 + β * t ≠ 0`.
+Witness `β = 1, x = 0, t = 1`: `x ⊖ t = -1/2`, but `-β⁻¹ = -1`. -/
+theorem lesion_absorbing_needs_hx :
+    ¬ ∀ β x t : ℚ, β ≠ 0 → 1 + β * t ≠ 0 → fglSub β x t = -β⁻¹ := by
+  intro h
+  have := h 1 0 1 (by norm_num) (by norm_num)
+  norm_num [fglSub] at this
+
+-- SCORED: `-1/2 ≠ -1`.
+#guard fglSub (1 : ℚ) 0 1 == -1/2
+
+/-- Lesion of `prod_const_of_absorbing`: drop `habs` entirely. Witness has **two distinct**
+bond values and `R = id` is injective, so this is not a predicted-undetectable lesion: at
+`xstar = 0, β = 1, ts = [1, 2]` the bonds are `-1/2` and `-2/3`, product `1/3`, against
+`R xstar ^ 2 = 0`. -/
+theorem lesion_prod_needs_habs :
+    ¬ ∀ (R : ℚ → ℚ) (xstar : ℚ) (ts : List ℚ),
+        (ts.map fun t => R (fglSub 1 xstar t)).prod = R xstar ^ ts.length := by
+  intro h
+  have := h id 0 [1, 2]
+  norm_num [fglSub] at this
+
+-- SCORED: the bonds really are distinct, and product `1/3` vs claimed `0`.
+#guard ([1, 2].map fun t => fglSub (1 : ℚ) 0 t) == [-1/2, -2/3]
+#guard ([1, 2].map fun t => id (fglSub (1 : ℚ) 0 t)).prod == 1/3
+
+/-- Lesion of `prod_const_of_absorbing`, second clause. The prose of `thm:main` says *every*
+bond sits at the `0`-Hecke value at once; this weakens `∀ t ∈ ts` to `∃ t ∈ ts`, so one bond
+absorbs and one does not.
+
+`R` must be chosen away from `0` for this control to have power: with `R = id` and
+`xstar = 0` the absorbing bond contributes a factor `0` to both sides and the lesion is
+undetectable. With `R = (· + 1)` at `ts = [0, 1]` the product is `1 * (1/2) = 1/2` against
+`R xstar ^ 2 = 1`. -/
+theorem lesion_prod_needs_all_bonds :
+    ¬ ∀ (R : ℚ → ℚ) (xstar : ℚ) (ts : List ℚ),
+        (∃ t ∈ ts, fglSub 1 xstar t = xstar) →
+        (ts.map fun t => R (fglSub 1 xstar t)).prod = R xstar ^ ts.length := by
+  intro h
+  have := h (fun x => x + 1) 0 [0, 1] ⟨0, by norm_num [fglSub]⟩
+  norm_num [fglSub] at this
+
+-- SCORED: bond `0` absorbs, bond `1` does not; product `1/2` vs claimed `1`.
+#guard fglSub (1 : ℚ) 0 0 == 0
+#guard fglSub (1 : ℚ) 0 1 != 0
+#guard ([0, 1].map fun t => fglSub (1 : ℚ) 0 t + 1).prod == 1/2
+-- NON-VACUITY of the `R`-choice warning above: with `R = id` the same lesion is undetectable.
+#guard ([0, 1].map fun t => id (fglSub (1 : ℚ) 0 t)).prod == (0 : ℚ) ^ 2
+
+
+/-! ### Axiom audit, asserted PER DECLARATION
+
+A blanket "exactly the standard three" is unsound in *both* directions. Four of the ten
+declarations below are `Classical.choice`-free — the pure ring/monoid statements, which need
+no field inverse — and asserting the standard three for those would have been a false
+expectation that silently passed. So the expected set is pinned individually, and
+`#guard_msgs` makes a drift in either direction fail `lake test`. -/
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.one_add_mul_fglAdd' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms one_add_mul_fglAdd
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.one_add_mul_fglSub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms one_add_mul_fglSub
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.fglSub_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms fglSub_eq_zero_iff
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.ne_zero_of_one_add_mul_eq_zero' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms ne_zero_of_one_add_mul_eq_zero
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.fglSub_absorbing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms fglSub_absorbing
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.fglSub_pole_fixed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms fglSub_pole_fixed
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.prod_const_of_absorbing' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms prod_const_of_absorbing
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.prod_indep_of_inhomogeneities' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms prod_indep_of_inhomogeneities
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.prod_pole_eq_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms prod_pole_eq_pow
+
+/-- info: 'TworowD4Kernel.AbsorbingPole.prod_pole_indep' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms prod_pole_indep
+
+/-- Sorry control for the axiom audit. -/
+theorem bad_control : (1 : ℕ) = 2 := by sorry
+
+-- The detector itself: `sorryAx` asserted BY NAME, as a compile-time message check.
+-- `#print axioms` alone prints to stdout and a dead check reads as a pass; `#guard_msgs`
+-- turns it into an assertion that fails `lake test` if the message differs at all.
+/-- info: 'bad_control' depends on axioms: [sorryAx] -/
+#guard_msgs in
+#print axioms bad_control
+
+end AbsorbingPole
