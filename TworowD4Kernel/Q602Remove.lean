@@ -45,8 +45,16 @@ in at most `N` attempts, by structural recursion on `N`, hence computable.
 
 This is not a weakening: `IsPath` holds for **every** budget (§`SlideData` below),
 and `Complete` records that the budget was large enough — at which point
-`pathLen` is independent of it (`pathLen_eq_of_complete`).  `ν` is finite, so a
-large enough `N` always exists; the fixture exhibits one by `decide`.
+`pathLen` is independent of it (`pathLen_eq_of_complete`).
+
+Existence of a sufficient budget is **not** automatic: `Q602Budget.exists_complete`
+proves `∃ N, Complete w A p₀ N` only under the row-finiteness hypothesis
+`hR : ∀ r, R ≤ r → w r = 0` (`ν` has at most `R` rows), and that hypothesis is
+**necessary** — `Q602Budget.lesion_hR_necessary` refutes the same statement with
+`hR` weakened to boundedness of the row widths (witness `w ≡ 5`, `p₀ = (1,0)`,
+where the slide never stops).  Boundedness of the widths alone does not suffice.
+The fixture exhibits a sufficient `N` by `decide`, and `Q602Budget.complete_of_rows`
+supplies one in general from `hR`.
 -/
 
 namespace TworowD4Kernel.Remove
