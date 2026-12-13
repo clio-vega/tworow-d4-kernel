@@ -130,6 +130,7 @@ import TworowD4Kernel.Q602Semistandard
 import TworowD4Kernel.Q602Budget
 import TworowD4Kernel.SixVertexNoninv
 import TworowD4Kernel.AbsorbingPole
+import TworowD4Kernel.MatrixUnitsFromRaising
 
 /-!
 # Two-row / three-row `d = 4` fiber-vanishing kernels

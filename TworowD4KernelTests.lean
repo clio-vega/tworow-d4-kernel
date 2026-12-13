@@ -1188,3 +1188,142 @@ theorem bad_control : (1 : ℕ) = 2 := by sorry
 #print axioms bad_control
 
 end AbsorbingPole
+
+/-! ## `MatrixUnitsFromRaising`: per-declaration axiom assertions and negative controls
+
+Added LEAN 2026-12-13 c1. See `TworowD4Kernel/MatrixUnitsFromRaising.lean`.
+
+The axiom assertions are `#guard_msgs` around `#print axioms`, **per declaration**, not a blanket
+"within the standard three". That matters here: 7 of the 10 declarations are `propext`-only, so a
+blanket expectation would be false of them and would still report green. Stated this way, drift in
+either direction fails `lake test`.
+-/
+
+section MatrixUnitsAxioms
+open TworowD4Kernel.MatrixUnitsFromRaising
+
+/-- info: 'TworowD4Kernel.MatrixUnitsFromRaising.absorb' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TworowD4Kernel.MatrixUnitsFromRaising.absorb
+
+/-- info: 'TworowD4Kernel.MatrixUnitsFromRaising.pow_mul_eq_proj_mul' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TworowD4Kernel.MatrixUnitsFromRaising.pow_mul_eq_proj_mul
+
+/-- info: 'TworowD4Kernel.MatrixUnitsFromRaising.E_mul_E' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TworowD4Kernel.MatrixUnitsFromRaising.E_mul_E
+
+/-- info: 'TworowD4Kernel.MatrixUnitsFromRaising.E_eq_zero_of_lt' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TworowD4Kernel.MatrixUnitsFromRaising.E_eq_zero_of_lt
+
+/-- info: 'TworowD4Kernel.MatrixUnitsFromRaising.sum_E_diag' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TworowD4Kernel.MatrixUnitsFromRaising.sum_E_diag
+
+end MatrixUnitsAxioms
+
+/-! ### Negative control 1: lesion `hraise`
+
+`B` raises the weight by **two**, not one.  Everything else is as in the theorem.  Each clause of
+`eq:absorb` gets its own refutation theorem, proved from this one witness, because the identity has
+two clauses and a witness that probes only one is a half-control.
+
+`hsum` and `hvanish` are deliberately *not* established for this witness: the module proves that
+`absorb` does not use them, so they cannot be what rescues it.  Only `hortho` is checked, which
+pins the failure on `hraise`.
+-/
+namespace LesionRaise
+
+abbrev M := Matrix (Fin 3) (Fin 3) ℚ
+
+/-- `P k = e_{kk}` for `k ≤ 2`. -/
+def P : ℕ → M
+  | 0 => Matrix.single 0 0 1
+  | 1 => Matrix.single 1 1 1
+  | 2 => Matrix.single 2 2 1
+  | _ => 0
+
+/-- `e_{20}`: raises by two.  This is the lesion. -/
+def B : M := Matrix.single 2 0 1
+
+theorem hortho : ∀ k l, P k * P l = if k = l then P k else 0 := by
+  rintro (_ | _ | _ | k) (_ | _ | _ | l) <;>
+    simp [P, Matrix.single_mul_single_same, Matrix.single_mul_single_of_ne, Matrix.one_fin_three]
+
+/-- `hraise` genuinely fails: `B * P 0 ≠ P 1 * B * P 0`. -/
+theorem hraise_fails : ¬ (∀ k, B * P k = P (k + 1) * B * P k) := by
+  intro h
+  have h0 := h 0
+  simp [P, B, Matrix.single_mul_single_same, Matrix.single_mul_single_of_ne] at h0
+  exact absurd (congrFun (congrFun h0 2) 0) (by norm_num [Matrix.single])
+
+/-- Clause 1 of `eq:absorb` (`l = k + m`, predicted value `B^m P_k`) is **false** for the lesioned
+witness: the left side is `0` while `B¹ P₀ = e_{20} ≠ 0`. -/
+theorem lesion_clause_one :
+    ¬ (∀ l m k : ℕ, P l * B ^ m * P k = if l = k + m then B ^ m * P k else 0) := by
+  intro h
+  have h1 := h 1 1 0
+  simp [P, B, Matrix.single_mul_single_same, Matrix.single_mul_single_of_ne] at h1
+  exact absurd (congrFun (congrFun h1 2) 0) (by norm_num [Matrix.single])
+
+/-- Clause 2 of `eq:absorb` (`l ≠ k + m`, predicted value `0`) is **false** for the lesioned
+witness: `P₂ B¹ P₀ = e_{20} ≠ 0`, yet `2 ≠ 0 + 1`. -/
+theorem lesion_clause_two :
+    ¬ (∀ l m k : ℕ, P l * B ^ m * P k = if l = k + m then B ^ m * P k else 0) := by
+  intro h
+  have h2 := h 2 1 0
+  simp [P, B, Matrix.single_mul_single_same, Matrix.single_mul_single_of_ne] at h2
+  exact absurd (congrFun (congrFun h2 2) 0) (by norm_num [Matrix.single])
+
+end LesionRaise
+
+/-! ### Negative control 2 (scope, positive direction)
+
+The module docstring says `E a b ≠ 0` is **not** a consequence of the four hypotheses.  This pins
+that as a checked statement: all four hypotheses hold here, the *diagonal* `E k k` are nonzero, and
+the off-diagonal `E 1 0` is `0`.  So the abstract theorem gives a surjection onto `U_{N+1}` and not
+an isomorphism, exactly as claimed.
+-/
+namespace ScopeNonzero
+open TworowD4Kernel.MatrixUnitsFromRaising
+
+abbrev M := Matrix (Fin 2) (Fin 2) ℚ
+
+def P : ℕ → M
+  | 0 => Matrix.single 0 0 1
+  | 1 => Matrix.single 1 1 1
+  | _ => 0
+
+/-- The raising element is `0`: a legal choice, since `hraise` is an identity, not a nondegeneracy
+condition. -/
+def B : M := 0
+
+theorem hortho : ∀ k l, P k * P l = if k = l then P k else 0 := by
+  rintro (_ | _ | k) (_ | _ | l) <;>
+    simp [P, Matrix.single_mul_single_same, Matrix.single_mul_single_of_ne]
+
+theorem hsum : ∑ k ∈ Finset.range (1 + 1), P k = 1 := by
+  simp [Finset.sum_range_succ, P]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.single, Matrix.one_apply]
+
+theorem hvanish : ∀ k, 1 < k → P k = 0 := by
+  rintro (_ | _ | k) h <;> simp_all [P]
+
+theorem hraise : ∀ k, B * P k = P (k + 1) * B * P k := by
+  intro k; simp [B]
+
+/-- The scope statement, checked: the diagonal matrix units are nonzero but the raising one is not,
+so linear independence and nonvanishing are strictly outside what the hypotheses give. -/
+theorem E_can_vanish : E P B 1 0 = 0 ∧ E P B 0 0 ≠ 0 ∧ E P B 1 1 ≠ 0 := by
+  refine ⟨by simp [E, B], ?_, ?_⟩
+  · simp only [E_diag]
+    intro h
+    exact absurd (congrFun (congrFun h 0) 0) (by norm_num [P, Matrix.single])
+  · simp only [E_diag]
+    intro h
+    exact absurd (congrFun (congrFun h 1) 1) (by norm_num [P, Matrix.single])
+
+end ScopeNonzero
